@@ -24,6 +24,7 @@ import com.example.data.AodPreferences
 import com.example.data.AodPreferencesRepository
 import com.example.data.BatteryState
 import com.example.data.ClockSnapshot
+import com.example.data.WeatherMonitor
 import com.example.data.computeCompensationRotationDegrees
 import com.example.data.observeAmbientLight
 import com.example.data.observeBatteryState
@@ -32,6 +33,7 @@ import com.example.data.observePhysicalOrientationDegrees
 import com.example.ui.components.MinimalistAodClock
 import com.example.ui.theme.MyApplicationTheme
 import com.example.util.DisplayRefreshOptimizer
+import kotlinx.coroutines.delay
 
 class ChargingAodDreamService :
     DreamService(),
@@ -93,6 +95,7 @@ class ChargingAodDreamService :
                 val ambientLight by ambientLightFlow.collectAsStateWithLifecycle(
                     initialValue = AmbientLightState()
                 )
+                val weather by WeatherMonitor.weatherState.collectAsStateWithLifecycle()
                 val isNightRedActive = prefs.autoNightRedMode && ambientLight.isDarkRoom
 
                 val displayRotation = window?.decorView?.display?.rotation ?: Surface.ROTATION_0
@@ -123,11 +126,21 @@ class ChargingAodDreamService :
                     window?.attributes = params
                 }
 
+                LaunchedEffect(prefs.showWeather) {
+                    if (prefs.showWeather) {
+                        while (true) {
+                            WeatherMonitor.refreshIfNeeded(applicationContext)
+                            delay(30L * 60L * 1000L)
+                        }
+                    }
+                }
+
                 MyApplicationTheme {
                     MinimalistAodClock(
                         clock = clock,
                         battery = battery,
                         preferences = prefs,
+                        weather = weather,
                         isPreview = false,
                         rotationDegrees = rotationDegrees,
                         isNightRedActive = isNightRedActive

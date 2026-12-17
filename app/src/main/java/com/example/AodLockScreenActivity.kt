@@ -24,12 +24,14 @@ import com.example.data.AodPreferences
 import com.example.data.AodPreferencesRepository
 import com.example.data.BatteryState
 import com.example.data.ClockSnapshot
+import com.example.data.WeatherMonitor
 import com.example.data.observeAmbientLight
 import com.example.data.observeBatteryState
 import com.example.data.observeClock
 import com.example.service.ChargingMonitorService
 import com.example.ui.FullScreenAodScreen
 import com.example.ui.theme.MyApplicationTheme
+import kotlinx.coroutines.delay
 import java.lang.ref.WeakReference
 
 class AodLockScreenActivity : ComponentActivity() {
@@ -86,6 +88,7 @@ class AodLockScreenActivity : ComponentActivity() {
             val ambientLight by ambientLightFlow.collectAsStateWithLifecycle(
                 initialValue = AmbientLightState()
             )
+            val weather by WeatherMonitor.weatherState.collectAsStateWithLifecycle()
             val isNightRedActive = prefs.autoNightRedMode && ambientLight.isDarkRoom
 
             LaunchedEffect(prefs.autoRotate) {
@@ -96,12 +99,23 @@ class AodLockScreenActivity : ComponentActivity() {
                 }
             }
 
+            LaunchedEffect(prefs.showWeather) {
+                if (prefs.showWeather) {
+                    while (true) {
+                        WeatherMonitor.refreshIfNeeded(applicationContext)
+                        delay(30L * 60L * 1000L)
+                    }
+                }
+            }
+
             MyApplicationTheme {
                 FullScreenAodScreen(
                     clock = clock,
                     battery = battery,
                     preferences = prefs,
                     isNightRedActive = isNightRedActive,
+                    weather = weather,
+                    isLockScreenMode = true,
                     onExit = {
                         exitedByUser = true
                         ChargingMonitorService.markExitedToPeekNotifications()

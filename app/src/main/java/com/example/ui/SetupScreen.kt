@@ -1,7 +1,10 @@
 package com.example.ui
 
+import android.Manifest
 import android.content.Intent
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,10 +37,12 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.NightlightRound
 import androidx.compose.material.icons.rounded.Power
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -76,6 +81,7 @@ import com.example.data.BatteryState
 import com.example.data.ChargingSource
 import com.example.data.ClockColorOption
 import com.example.data.ClockLayout
+import com.example.data.WeatherMonitor
 import com.example.ui.components.ClockColorPickerSection
 import com.example.ui.components.LockScreenSetupCard
 import com.example.ui.components.MinimalistAodClock
@@ -103,6 +109,9 @@ fun SetupScreen(
     onLowPowerDisplayChange: (Boolean) -> Unit,
     onAutoNightRedModeChange: (Boolean) -> Unit,
     onLockScreenMonitorEnabledChange: (Boolean) -> Unit,
+    onShowWeatherChange: (Boolean) -> Unit,
+    onUseFahrenheitChange: (Boolean) -> Unit,
+    onRefreshWeather: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -217,7 +226,10 @@ fun SetupScreen(
                                 onAutoShowWhenChargingChange = onAutoShowWhenChargingChange,
                                 onAutoRotateChange = onAutoRotateChange,
                                 onLowPowerDisplayChange = onLowPowerDisplayChange,
-                                onAutoNightRedModeChange = onAutoNightRedModeChange
+                                onAutoNightRedModeChange = onAutoNightRedModeChange,
+                                onShowWeatherChange = onShowWeatherChange,
+                                onUseFahrenheitChange = onUseFahrenheitChange,
+                                onRefreshWeather = onRefreshWeather
                             )
                         }
                     }
@@ -275,7 +287,10 @@ fun SetupScreen(
                                 onAutoShowWhenChargingChange = onAutoShowWhenChargingChange,
                                 onAutoRotateChange = onAutoRotateChange,
                                 onLowPowerDisplayChange = onLowPowerDisplayChange,
-                                onAutoNightRedModeChange = onAutoNightRedModeChange
+                                onAutoNightRedModeChange = onAutoNightRedModeChange,
+                                onShowWeatherChange = onShowWeatherChange,
+                                onUseFahrenheitChange = onUseFahrenheitChange,
+                                onRefreshWeather = onRefreshWeather
                             )
                         }
                         item {
@@ -404,6 +419,7 @@ private fun LivePreviewCard(
                 clock = state.clock,
                 battery = state.battery,
                 preferences = state.preferences,
+                weather = state.weather,
                 isPreview = true,
                 isNightRedActive = previewNightRed,
                 modifier = Modifier
@@ -547,13 +563,24 @@ private fun DisplayPreferencesCard(
     onAutoRotateChange: (Boolean) -> Unit,
     onLowPowerDisplayChange: (Boolean) -> Unit,
     onAutoNightRedModeChange: (Boolean) -> Unit,
+    onShowWeatherChange: (Boolean) -> Unit,
+    onUseFahrenheitChange: (Boolean) -> Unit,
+    onRefreshWeather: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val prefs = state.preferences
     val ambient = state.ambientLight
+    val weather = state.weather
     val view = LocalView.current
     val refreshCaps = remember(view.display) {
         DisplayRefreshOptimizer.inspectCapabilities(view.display)
+    }
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { _ ->
+        onShowWeatherChange(true)
+        onRefreshWeather()
     }
     val lowPowerSubtitle = if (refreshCaps.hasMultipleRates) {
         stringResource(R.string.pref_low_power_subtitle_range, refreshCaps.maxHz, refreshCaps.minHz)
@@ -567,6 +594,14 @@ private fun DisplayPreferencesCard(
         ambient.lux != null ->
             stringResource(R.string.pref_night_red_subtitle_bright, ambient.lux.roundToInt())
         else -> stringResource(R.string.pref_night_red_subtitle_generic)
+    }
+    val liveWeatherText = weather.formattedTemperatureWithUnit(prefs.useFahrenheit)
+    val weatherSubtitle = when {
+        !prefs.showWeather -> stringResource(R.string.pref_weather_subtitle_idle)
+        weather.isLoading && !weather.isAvailable -> stringResource(R.string.pref_weather_subtitle_loading)
+        liveWeatherText != null -> stringResource(R.string.pref_weather_subtitle_live, liveWeatherText)
+        weather.hasError -> stringResource(R.string.pref_weather_subtitle_unavailable)
+        else -> stringResource(R.string.pref_weather_subtitle_loading)
     }
 
     Column(
@@ -739,6 +774,73 @@ private fun DisplayPreferencesCard(
                     onCheckedChange = onBurnInProtectionChange,
                     testTag = "toggle_burn_in"
                 )
+
+                PreferenceDivider()
+
+                PreferenceSwitchRow(
+                    title = stringResource(R.string.pref_weather_title),
+                    subtitle = weatherSubtitle,
+                    checked = prefs.showWeather,
+                    onCheckedChange = { enabled ->
+                        if (enabled) {
+                            if (WeatherMonitor.hasCoarseLocationPermission(context)) {
+                                onShowWeatherChange(true)
+                                onRefreshWeather()
+                            } else {
+                                locationPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                            }
+                        } else {
+                            onShowWeatherChange(false)
+                        }
+                    },
+                    testTag = "toggle_show_weather"
+                )
+
+                if (prefs.showWeather) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 20.dp, end = 12.dp, bottom = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = stringResource(R.string.pref_weather_unit_label),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            LayoutOptionChip(
+                                label = stringResource(R.string.unit_fahrenheit),
+                                selected = prefs.useFahrenheit,
+                                onClick = { onUseFahrenheitChange(true) },
+                                tag = "unit_fahrenheit",
+                                modifier = Modifier.width(56.dp)
+                            )
+                            LayoutOptionChip(
+                                label = stringResource(R.string.unit_celsius),
+                                selected = !prefs.useFahrenheit,
+                                onClick = { onUseFahrenheitChange(false) },
+                                tag = "unit_celsius",
+                                modifier = Modifier.width(56.dp)
+                            )
+                            IconButton(
+                                onClick = onRefreshWeather,
+                                modifier = Modifier.testTag("refresh_weather_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Refresh,
+                                    contentDescription = stringResource(R.string.cd_refresh_weather),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                    }
+                }
 
                 PreferenceDivider()
 

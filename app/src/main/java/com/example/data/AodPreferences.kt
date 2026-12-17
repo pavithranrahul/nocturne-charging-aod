@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.util.Locale
 
 private val Context.aodDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "nocturne_aod_preferences"
@@ -47,8 +48,14 @@ data class AodPreferences(
     val autoRotate: Boolean = true,
     val lowPowerDisplay: Boolean = true,
     val autoNightRedMode: Boolean = true,
-    val lockScreenMonitorEnabled: Boolean = false
+    val lockScreenMonitorEnabled: Boolean = false,
+    val showWeather: Boolean = true,
+    val useFahrenheit: Boolean = defaultUseFahrenheit()
 )
+
+private fun defaultUseFahrenheit(): Boolean {
+    return Locale.getDefault().country.uppercase() in setOf("US", "BS", "KY", "LR", "PW", "FM", "MH")
+}
 
 class AodPreferencesRepository(private val context: Context) {
 
@@ -65,6 +72,8 @@ class AodPreferencesRepository(private val context: Context) {
         val LOW_POWER_DISPLAY = booleanPreferencesKey("low_power_display")
         val AUTO_NIGHT_RED_MODE = booleanPreferencesKey("auto_night_red_mode")
         val LOCK_SCREEN_MONITOR_ENABLED = booleanPreferencesKey("lock_screen_monitor_enabled")
+        val SHOW_WEATHER = booleanPreferencesKey("show_weather")
+        val USE_FAHRENHEIT = booleanPreferencesKey("use_fahrenheit")
     }
 
     val preferencesFlow: Flow<AodPreferences> = context.aodDataStore.data.map { prefs ->
@@ -89,7 +98,9 @@ class AodPreferencesRepository(private val context: Context) {
             autoRotate = prefs[Keys.AUTO_ROTATE] ?: true,
             lowPowerDisplay = prefs[Keys.LOW_POWER_DISPLAY] ?: true,
             autoNightRedMode = prefs[Keys.AUTO_NIGHT_RED_MODE] ?: true,
-            lockScreenMonitorEnabled = prefs[Keys.LOCK_SCREEN_MONITOR_ENABLED] ?: false
+            lockScreenMonitorEnabled = prefs[Keys.LOCK_SCREEN_MONITOR_ENABLED] ?: false,
+            showWeather = prefs[Keys.SHOW_WEATHER] ?: true,
+            useFahrenheit = prefs[Keys.USE_FAHRENHEIT] ?: defaultUseFahrenheit()
         )
     }
 
@@ -146,5 +157,13 @@ class AodPreferencesRepository(private val context: Context) {
 
     suspend fun setLockScreenMonitorEnabled(enabled: Boolean) {
         context.aodDataStore.edit { it[Keys.LOCK_SCREEN_MONITOR_ENABLED] = enabled }
+    }
+
+    suspend fun setShowWeather(enabled: Boolean) {
+        context.aodDataStore.edit { it[Keys.SHOW_WEATHER] = enabled }
+    }
+
+    suspend fun setUseFahrenheit(useFahrenheit: Boolean) {
+        context.aodDataStore.edit { it[Keys.USE_FAHRENHEIT] = useFahrenheit }
     }
 }

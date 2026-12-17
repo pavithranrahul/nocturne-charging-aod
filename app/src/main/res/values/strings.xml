@@ -15,6 +15,11 @@
     <string name="cd_preview_night_toggle">Toggle Night red mode preview</string>
     <string name="action_launch_aod">Enter Always-On Display</string>
     <string name="action_exit_aod">Exit Display</string>
+    <string name="action_peek_notifications">Peek Notifications</string>
+    <string name="action_release_peek_notifications">Release to peek notifications</string>
+    <string name="action_release_exit">Release to exit</string>
+    <string name="hint_swipe_up_notifications">Swipe up anywhere to peek notifications</string>
+    <string name="hint_swipe_up_exit">Swipe up anywhere to exit</string>
     <string name="aod_tap_hint">Tap anywhere to show controls</string>
 
     <string name="section_charging_trigger">Lock-Screen Charging Display</string>
@@ -59,6 +64,15 @@
     <string name="pref_night_red_subtitle_bright">Switches to dim red in the dark (&lt; 5 lux) · Now %1$d lux</string>
     <string name="pref_night_red_subtitle_generic">Automatically shifts to dim red in dark rooms using the light sensor</string>
     <string name="pref_night_red_subtitle_no_sensor">Ambient light sensor not detected on this device</string>
+    <string name="pref_weather_title">Show weather while charging</string>
+    <string name="pref_weather_subtitle_idle">Displays a subtle local weather icon &amp; temperature below the clock</string>
+    <string name="pref_weather_subtitle_loading">Fetching local weather…</string>
+    <string name="pref_weather_subtitle_live">Live: %1$s · Updates automatically every 30 min</string>
+    <string name="pref_weather_subtitle_permission">Allow approximate location to show live local weather</string>
+    <string name="pref_weather_subtitle_unavailable">Weather unavailable right now — check internet connection</string>
+    <string name="pref_weather_unit_label">Temperature unit</string>
+    <string name="unit_fahrenheit">°F</string>
+    <string name="unit_celsius">°C</string>
     <string name="pref_luminance_title">Display brightness</string>
     <string name="pref_clock_layout_title">Clock style</string>
 
@@ -94,6 +108,9 @@
     <string name="cd_preview_card">Live Always-On Display preview. Tap to launch full-screen.</string>
     <string name="cd_exit_aod">Exit Always-On Display</string>
     <string name="cd_open_settings">Open Android Screen Saver settings</string>
+    <string name="cd_weather_icon">Current weather</string>
+    <string name="cd_refresh_weather">Refresh weather</string>
+    <string name="cd_peek_notifications">Peek at lock-screen notifications</string>
     <string name="cd_hours_color_swatch">Set hours color to %1$s</string>
     <string name="cd_minutes_color_swatch">Set minutes color to %1$s</string>
 </resources>

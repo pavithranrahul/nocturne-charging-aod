@@ -61,6 +61,7 @@ class MainActivity : ComponentActivity() {
                             battery = uiState.battery,
                             preferences = uiState.preferences,
                             isNightRedActive = uiState.isNightRedActive,
+                            weather = uiState.weather,
                             onExit = viewModel::exitAodMode
                         )
                     } else {
@@ -79,7 +80,10 @@ class MainActivity : ComponentActivity() {
                             onAutoRotateChange = viewModel::setAutoRotate,
                             onLowPowerDisplayChange = viewModel::setLowPowerDisplay,
                             onAutoNightRedModeChange = viewModel::setAutoNightRedMode,
-                            onLockScreenMonitorEnabledChange = viewModel::setLockScreenMonitorEnabled
+                            onLockScreenMonitorEnabledChange = viewModel::setLockScreenMonitorEnabled,
+                            onShowWeatherChange = viewModel::setShowWeather,
+                            onUseFahrenheitChange = viewModel::setUseFahrenheit,
+                            onRefreshWeather = viewModel::refreshWeatherNow
                         )
                     }
                 }

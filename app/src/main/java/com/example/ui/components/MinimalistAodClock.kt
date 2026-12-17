@@ -27,7 +27,15 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.CloudQueue
+import androidx.compose.material.icons.rounded.NightsStay
+import androidx.compose.material.icons.rounded.Thunderstorm
+import androidx.compose.material.icons.rounded.WaterDrop
+import androidx.compose.material.icons.rounded.WbCloudy
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,6 +49,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -61,6 +70,8 @@ import com.example.data.BatteryState
 import com.example.data.ClockColorOption
 import com.example.data.ClockLayout
 import com.example.data.ClockSnapshot
+import com.example.data.WeatherCondition
+import com.example.data.WeatherState
 import com.example.ui.theme.BungeeFontFamily
 import com.example.ui.theme.ChargingEmerald
 import com.example.ui.theme.CriticalBatteryCoral
@@ -76,17 +87,21 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
+private const val GOLDEN_ANGLE_RAD = 2.399963229728653
+private const val GOLDEN_RATIO = 1.618033988749895
+
 @Composable
 fun MinimalistAodClock(
     clock: ClockSnapshot,
     battery: BatteryState,
     preferences: AodPreferences,
     modifier: Modifier = Modifier,
+    weather: WeatherState = WeatherState(),
     isPreview: Boolean = false,
     rotationDegrees: Float = 0f,
     isNightRedActive: Boolean = false
 ) {
-    val phase = (clock.epochMinute % 60L).toDouble() / 60.0 * 2.0 * Math.PI
+    val shiftStep = (clock.epochMinute % 720L).toDouble()
     val animatedRotation by animateFloatAsState(
         targetValue = rotationDegrees,
         animationSpec = spring(
@@ -145,17 +160,27 @@ fun MinimalistAodClock(
         val effectiveHeight = if (isQuarterTurn) maxWidth else maxHeight
         val isLandscape = effectiveWidth > effectiveHeight
 
-        val maxShiftX = if (isLandscape) 8.0 else 6.0
-        val maxShiftY = if (isLandscape) 5.0 else 10.0
+        // Golden-angle Lissajous drift spreads pixel wear uniformly across a 12-hour cycle
+        // while animating only on minute ticks so LTPO OLED panels drop refresh rate while idle.
+        val maxShiftX = if (isLandscape) 10.0 else 8.0
+        val maxShiftY = if (isLandscape) 6.0 else 14.0
 
         val shiftX by animateDpAsState(
-            targetValue = if (preferences.burnInProtection && !isPreview) (sin(phase) * maxShiftX).dp else 0.dp,
-            animationSpec = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
+            targetValue = if (preferences.burnInProtection && !isPreview) {
+                (sin(shiftStep * GOLDEN_ANGLE_RAD) * maxShiftX).dp
+            } else {
+                0.dp
+            },
+            animationSpec = tween(durationMillis = 1800, easing = FastOutSlowInEasing),
             label = "burn_in_shift_x"
         )
         val shiftY by animateDpAsState(
-            targetValue = if (preferences.burnInProtection && !isPreview) (cos(phase * 2.0) * maxShiftY).dp else 0.dp,
-            animationSpec = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
+            targetValue = if (preferences.burnInProtection && !isPreview) {
+                (cos(shiftStep * GOLDEN_ANGLE_RAD * GOLDEN_RATIO) * maxShiftY).dp
+            } else {
+                0.dp
+            },
+            animationSpec = tween(durationMillis = 1800, easing = FastOutSlowInEasing),
             label = "burn_in_shift_y"
         )
 
@@ -166,6 +191,12 @@ fun MinimalistAodClock(
             showChargePulse && isBothWhite -> ChargingEmerald
             else -> primaryColor.copy(alpha = 0.78f)
         }
+        val weatherTempText = if (preferences.showWeather) {
+            weather.formattedTemperature(preferences.useFahrenheit)
+        } else {
+            null
+        }
+        val weatherCondition = if (preferences.showWeather) weather.condition else null
 
         Column(
             modifier = Modifier
@@ -181,7 +212,7 @@ fun MinimalistAodClock(
                 .alpha(contentAlpha),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Dedicated flexible clock zone (~75% of screen) so battery readout below is never clipped
+            // Dedicated flexible clock zone (~75% of screen) so battery & weather readout below is never clipped
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -218,6 +249,9 @@ fun MinimalistAodClock(
             BoldBatteryReadout(
                 battery = battery,
                 amPmLabel = if (preferences.use24Hour) null else clock.amPm,
+                weatherCondition = weatherCondition,
+                weatherTempText = weatherTempText,
+                weatherIsLoading = preferences.showWeather && weather.isLoading && !weather.isAvailable,
                 showChargingIndicator = preferences.showChargingIndicator,
                 animatePulse = allowContinuousPulse,
                 isNightRedActive = isNightRedActive,
@@ -400,6 +434,9 @@ private fun GiantLandscapeClock(
 private fun BoldBatteryReadout(
     battery: BatteryState,
     amPmLabel: String?,
+    weatherCondition: WeatherCondition?,
+    weatherTempText: String?,
+    weatherIsLoading: Boolean,
     showChargingIndicator: Boolean,
     animatePulse: Boolean,
     isNightRedActive: Boolean,
@@ -472,6 +509,80 @@ private fun BoldBatteryReadout(
                     color = secondaryColor.copy(alpha = 0.85f)
                 )
             }
+            if (weatherCondition != null && weatherTempText != null) {
+                Spacer(modifier = Modifier.width((12 * scale).dp))
+                Text(
+                    text = "·",
+                    style = TextStyle(
+                        fontFamily = RighteousFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = (20 * scale).sp,
+                        platformStyle = PlatformTextStyle(includeFontPadding = false)
+                    ),
+                    color = secondaryColor.copy(alpha = 0.45f)
+                )
+                Spacer(modifier = Modifier.width((10 * scale).dp))
+                Icon(
+                    imageVector = weatherCondition.icon(),
+                    contentDescription = stringResource(R.string.cd_weather_icon),
+                    tint = if (isNightRedActive) {
+                        NightRedSecondary
+                    } else {
+                        primaryColor.copy(alpha = 0.82f)
+                    },
+                    modifier = Modifier.size((21 * scale).dp)
+                )
+                Spacer(modifier = Modifier.width((4 * scale).dp))
+                Text(
+                    text = weatherTempText,
+                    style = TextStyle(
+                        fontFamily = RighteousFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = (24 * scale).sp,
+                        letterSpacing = (0.8f * scale).sp,
+                        fontFeatureSettings = "tnum",
+                        platformStyle = PlatformTextStyle(includeFontPadding = false)
+                    ),
+                    color = if (isNightRedActive) {
+                        NightRedHours
+                    } else {
+                        primaryColor.copy(alpha = 0.86f)
+                    },
+                    modifier = Modifier.testTag("aod_weather_readout")
+                )
+            } else if (weatherIsLoading) {
+                Spacer(modifier = Modifier.width((12 * scale).dp))
+                Text(
+                    text = "·",
+                    style = TextStyle(
+                        fontFamily = RighteousFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = (20 * scale).sp,
+                        platformStyle = PlatformTextStyle(includeFontPadding = false)
+                    ),
+                    color = secondaryColor.copy(alpha = 0.35f)
+                )
+                Spacer(modifier = Modifier.width((10 * scale).dp))
+                Icon(
+                    imageVector = Icons.Rounded.CloudQueue,
+                    contentDescription = stringResource(R.string.cd_weather_icon),
+                    tint = secondaryColor.copy(alpha = 0.45f),
+                    modifier = Modifier.size((20 * scale).dp)
+                )
+                Spacer(modifier = Modifier.width((4 * scale).dp))
+                Text(
+                    text = "--°",
+                    style = TextStyle(
+                        fontFamily = RighteousFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = (22 * scale).sp,
+                        fontFeatureSettings = "tnum",
+                        platformStyle = PlatformTextStyle(includeFontPadding = false)
+                    ),
+                    color = secondaryColor.copy(alpha = 0.45f),
+                    modifier = Modifier.testTag("aod_weather_loading")
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height((8 * scale).dp))
@@ -508,6 +619,18 @@ private fun BoldBatteryReadout(
             }
         }
     }
+}
+
+private fun WeatherCondition.icon(): ImageVector = when (this) {
+    WeatherCondition.CLEAR_DAY -> Icons.Rounded.WbSunny
+    WeatherCondition.CLEAR_NIGHT -> Icons.Rounded.NightsStay
+    WeatherCondition.PARTLY_CLOUDY -> Icons.Rounded.WbCloudy
+    WeatherCondition.CLOUDY -> Icons.Rounded.Cloud
+    WeatherCondition.FOG -> Icons.Rounded.CloudQueue
+    WeatherCondition.DRIZZLE -> Icons.Rounded.WaterDrop
+    WeatherCondition.RAIN -> Icons.Rounded.WaterDrop
+    WeatherCondition.SNOW -> Icons.Rounded.AcUnit
+    WeatherCondition.THUNDERSTORM -> Icons.Rounded.Thunderstorm
 }
 
 private fun ClockLayout.fontFamily(): FontFamily = when (this) {
