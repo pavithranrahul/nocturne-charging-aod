@@ -1,0 +1,99 @@
+<resources>
+    <string name="app_name">Nocturne</string>
+    <string name="dream_service_label">Nocturne Charging Display</string>
+
+    <string name="header_subtitle">Always-On Charging Display</string>
+    <string name="status_charging_ac">Charging · AC</string>
+    <string name="status_charging_usb">Charging · USB</string>
+    <string name="status_charging_wireless">Charging · Wireless</string>
+    <string name="status_charging_generic">Charging</string>
+    <string name="status_charged_full">Fully Charged</string>
+    <string name="status_on_battery">On Battery</string>
+
+    <string name="preview_tap_hint">Tap preview to enter full-screen</string>
+    <string name="preview_night_toggle">Night</string>
+    <string name="cd_preview_night_toggle">Toggle Night red mode preview</string>
+    <string name="action_launch_aod">Enter Always-On Display</string>
+    <string name="action_exit_aod">Exit Display</string>
+    <string name="aod_tap_hint">Tap anywhere to show controls</string>
+
+    <string name="section_charging_trigger">Lock-Screen Charging Display</string>
+    <string name="lock_screen_card_title">Show Automatically While Locked &amp; Charging</string>
+    <string name="lock_screen_card_description">Turn on the charging monitor and allow \"Appear on top\" so Nocturne launches directly over your lock screen the moment you plug in or lock your phone while charging.</string>
+    <string name="lock_screen_step_overlay_title">1. Allow \"Appear on top\"</string>
+    <string name="lock_screen_step_overlay_subtitle">Lets Android show the clock over your lock screen when plugged in</string>
+    <string name="lock_screen_step_service_title">2. Lock-screen charging monitor</string>
+    <string name="lock_screen_step_service_active">Active — launches automatically when locked &amp; charging</string>
+    <string name="lock_screen_step_service_inactive">Off — enable to listen for charger plug-in while locked</string>
+    <string name="status_granted">Granted</string>
+    <string name="action_grant_overlay">Allow</string>
+    <string name="action_enable_monitor">Enable</string>
+    <string name="action_disable_monitor">Stop</string>
+    <string name="overlay_required_snackbar">First allow \"Appear on top\" so Nocturne can display over the lock screen.</string>
+    <string name="notification_channel_name">Charging Display Monitor</string>
+    <string name="notification_channel_description">Keeps Nocturne ready to appear automatically when your locked phone is put on charging.</string>
+    <string name="notification_monitor_title">Nocturne ready on lock screen</string>
+    <string name="notification_monitor_text">Will display clock &amp; battery automatically when locked and charging</string>
+
+    <string name="screen_saver_title">Optional: Android Screen Saver</string>
+    <string name="screen_saver_description">You can also set Nocturne as your system Screen Saver (\"While charging\") as a built-in fallback.</string>
+    <string name="action_open_screen_saver_settings">Open Screen Saver Settings</string>
+    <string name="screen_saver_unavailable_message">Open your device Display settings and look for Screen Saver to select Nocturne.</string>
+
+    <string name="section_display_style">Display Preferences</string>
+    <string name="pref_auto_show_in_app_title">Auto-show while app is open</string>
+    <string name="pref_auto_show_in_app_subtitle">Switch to full-screen black display the moment power connects</string>
+    <string name="pref_24_hour_title">24-hour clock</string>
+    <string name="pref_24_hour_subtitle">Display time in 24-hour format</string>
+    <string name="pref_burn_in_title">OLED pixel shift</string>
+    <string name="pref_burn_in_subtitle">Gently drift clock position every minute to protect screen</string>
+    <string name="pref_charging_indicator_title">Charging indicator</string>
+    <string name="pref_charging_indicator_subtitle">Show subtle charging icon next to battery percentage</string>
+    <string name="pref_auto_rotate_title">Rotate with phone position</string>
+    <string name="pref_auto_rotate_subtitle">Automatically orient portrait, landscape, or upside-down based on how your phone is kept</string>
+    <string name="pref_low_power_title">Low-power refresh mode</string>
+    <string name="pref_low_power_subtitle_range">Drops %1$d Hz → %2$d Hz and pauses idle animations so LTPO OLED panels can step down</string>
+    <string name="pref_low_power_subtitle_generic">Requests the lowest display refresh rate and pauses idle animations for OLED efficiency</string>
+    <string name="pref_night_red_title">Night red mode in dark rooms</string>
+    <string name="pref_night_red_subtitle_dark">Active now — dark room detected (%1$d lux)</string>
+    <string name="pref_night_red_subtitle_bright">Switches to dim red in the dark (&lt; 5 lux) · Now %1$d lux</string>
+    <string name="pref_night_red_subtitle_generic">Automatically shifts to dim red in dark rooms using the light sensor</string>
+    <string name="pref_night_red_subtitle_no_sensor">Ambient light sensor not detected on this device</string>
+    <string name="pref_luminance_title">Display brightness</string>
+    <string name="pref_clock_layout_title">Clock style</string>
+
+    <string name="layout_minimal">Groovy</string>
+    <string name="layout_stacked">Chunky</string>
+    <string name="layout_fine">Funky</string>
+
+    <string name="pref_colors_title">Clock colors</string>
+    <string name="pref_color_presets_label">Bright combos</string>
+    <string name="pref_hours_color_label">Hours</string>
+    <string name="pref_minutes_color_label">Minutes</string>
+
+    <string name="preset_miami">Miami</string>
+    <string name="preset_citrus">Citrus</string>
+    <string name="preset_vapor">Vapor</string>
+    <string name="preset_sunset">Sunset</string>
+    <string name="preset_matrix">Mint</string>
+    <string name="preset_classic">Classic</string>
+
+    <string name="color_alabaster">Pure White</string>
+    <string name="color_cyan_pulse">Cyber Cyan</string>
+    <string name="color_hot_coral">Hot Coral</string>
+    <string name="color_electric_mint">Electric Mint</string>
+    <string name="color_solar_yellow">Solar Yellow</string>
+    <string name="color_tangerine">Tangerine</string>
+    <string name="color_neon_magenta">Neon Magenta</string>
+    <string name="color_hyper_violet">Hyper Violet</string>
+    <string name="color_lime_zing">Acid Lime</string>
+    <string name="color_sky_glow">Electric Blue</string>
+
+    <string name="cd_charging_icon">Charging status</string>
+    <string name="cd_battery_icon">Battery level</string>
+    <string name="cd_preview_card">Live Always-On Display preview. Tap to launch full-screen.</string>
+    <string name="cd_exit_aod">Exit Always-On Display</string>
+    <string name="cd_open_settings">Open Android Screen Saver settings</string>
+    <string name="cd_hours_color_swatch">Set hours color to %1$s</string>
+    <string name="cd_minutes_color_swatch">Set minutes color to %1$s</string>
+</resources>

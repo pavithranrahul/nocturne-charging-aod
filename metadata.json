@@ -1,0 +1,6 @@
+{
+  "name": "Nocturne",
+  "description": "Minimalist pure-black Always-On Display showing live time and battery percentage while charging.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

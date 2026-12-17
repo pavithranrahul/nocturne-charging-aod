@@ -1,0 +1,146 @@
+package com.example.ui
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.data.AmbientLightState
+import com.example.data.AodPreferences
+import com.example.data.AodPreferencesRepository
+import com.example.data.BatteryState
+import com.example.data.ClockColorOption
+import com.example.data.ClockLayout
+import com.example.data.ClockSnapshot
+import com.example.data.observeAmbientLight
+import com.example.data.observeBatteryState
+import com.example.data.observeClock
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class AodUiState(
+    val clock: ClockSnapshot = ClockSnapshot.now(),
+    val battery: BatteryState = BatteryState(),
+    val ambientLight: AmbientLightState = AmbientLightState(),
+    val preferences: AodPreferences = AodPreferences(),
+    val isAodModeActive: Boolean = false
+) {
+    val isNightRedActive: Boolean
+        get() = preferences.autoNightRedMode && ambientLight.isDarkRoom
+}
+
+class AodViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val repository = AodPreferencesRepository(application)
+    private val batteryFlow = observeBatteryState(application)
+    private val clockFlow = observeClock(application)
+    private val ambientLightFlow = observeAmbientLight(application)
+
+    private val isAodModeActive = MutableStateFlow(false)
+    private var autoEnteredByCharge = false
+    private var lastObservedCharging: Boolean? = null
+
+    val uiState: StateFlow<AodUiState> = combine(
+        clockFlow,
+        batteryFlow,
+        ambientLightFlow,
+        repository.preferencesFlow,
+        isAodModeActive
+    ) { clock, battery, ambientLight, prefs, aodActive ->
+        AodUiState(
+            clock = clock,
+            battery = battery,
+            ambientLight = ambientLight,
+            preferences = prefs,
+            isAodModeActive = aodActive
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = AodUiState()
+    )
+
+    init {
+        viewModelScope.launch {
+            combine(batteryFlow, repository.preferencesFlow) { battery, prefs ->
+                battery.isCharging to prefs.autoShowWhenCharging
+            }.collect { (isCharging, autoShowEnabled) ->
+                val previous = lastObservedCharging
+                lastObservedCharging = isCharging
+                if (previous != null) {
+                    if (!previous && isCharging && autoShowEnabled) {
+                        autoEnteredByCharge = true
+                        isAodModeActive.value = true
+                    } else if (previous && !isCharging && autoEnteredByCharge) {
+                        autoEnteredByCharge = false
+                        isAodModeActive.value = false
+                    }
+                }
+            }
+        }
+    }
+
+    fun enterAodMode() {
+        autoEnteredByCharge = false
+        isAodModeActive.value = true
+    }
+
+    fun exitAodMode() {
+        autoEnteredByCharge = false
+        isAodModeActive.value = false
+    }
+
+    fun setUse24Hour(enabled: Boolean) {
+        viewModelScope.launch { repository.setUse24Hour(enabled) }
+    }
+
+    fun setClockLayout(layout: ClockLayout) {
+        viewModelScope.launch { repository.setClockLayout(layout) }
+    }
+
+    fun setHoursColor(color: ClockColorOption) {
+        viewModelScope.launch { repository.setHoursColor(color) }
+    }
+
+    fun setMinutesColor(color: ClockColorOption) {
+        viewModelScope.launch { repository.setMinutesColor(color) }
+    }
+
+    fun setClockColors(hoursColor: ClockColorOption, minutesColor: ClockColorOption) {
+        viewModelScope.launch { repository.setClockColors(hoursColor, minutesColor) }
+    }
+
+    fun setLuminance(luminance: Float) {
+        viewModelScope.launch { repository.setLuminance(luminance) }
+    }
+
+    fun setBurnInProtection(enabled: Boolean) {
+        viewModelScope.launch { repository.setBurnInProtection(enabled) }
+    }
+
+    fun setShowChargingIndicator(enabled: Boolean) {
+        viewModelScope.launch { repository.setShowChargingIndicator(enabled) }
+    }
+
+    fun setAutoShowWhenCharging(enabled: Boolean) {
+        viewModelScope.launch { repository.setAutoShowWhenCharging(enabled) }
+    }
+
+    fun setAutoRotate(enabled: Boolean) {
+        viewModelScope.launch { repository.setAutoRotate(enabled) }
+    }
+
+    fun setLowPowerDisplay(enabled: Boolean) {
+        viewModelScope.launch { repository.setLowPowerDisplay(enabled) }
+    }
+
+    fun setAutoNightRedMode(enabled: Boolean) {
+        viewModelScope.launch { repository.setAutoNightRedMode(enabled) }
+    }
+
+    fun setLockScreenMonitorEnabled(enabled: Boolean) {
+        viewModelScope.launch { repository.setLockScreenMonitorEnabled(enabled) }
+    }
+}
