@@ -22,14 +22,14 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/portrait_aod.png" alt="Portrait Always-On Display" width="300" />
+      <img src="docs/screenshots/portrait_aod.png" alt="Portrait Always-On Display with Weather" width="300" />
       <br />
-      <sub><strong>Portrait Full-Screen AOD</strong> — Giant stacked dual-color clock filling ~75% of the screen</sub>
+      <sub><strong>Portrait Full-Screen AOD</strong> — Giant stacked dual-color clock with charging &amp; live weather readout</sub>
     </td>
     <td align="center" width="50%">
       <img src="docs/screenshots/settings_screen.png" alt="Home Settings and Color Picker" width="300" />
       <br />
-      <sub><strong>Home &amp; Display Preferences</strong> — Live preview, Night preview toggle, styles &amp; color pickers</sub>
+      <sub><strong>Home &amp; Display Preferences</strong> — Live clock &amp; weather preview, Night toggle, styles &amp; color pickers</sub>
     </td>
   </tr>
 </table>
@@ -39,14 +39,14 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/landscape_aod.png" alt="Landscape Always-On Display" width="460" />
+      <img src="docs/screenshots/landscape_aod.png" alt="Landscape Always-On Display with Weather" width="460" />
       <br />
-      <sub><strong>Landscape Nightstand Mode</strong> — Edge-to-edge bold numerals with live charging readout</sub>
+      <sub><strong>Landscape Nightstand Mode</strong> — Edge-to-edge bold numerals with live charging &amp; weather readout</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/night_red_mode.png" alt="Dark-Room Night Red Mode" width="460" />
+      <img src="docs/screenshots/night_red_mode.png" alt="Dark-Room Night Red Mode with Weather" width="460" />
       <br />
-      <sub><strong>Automatic Night Red Mode</strong> — Eye-safe dim crimson triggered automatically in dark rooms</sub>
+      <sub><strong>Automatic Night Red Mode</strong> — Eye-safe dim crimson clock, battery &amp; weather in dark rooms</sub>
     </td>
   </tr>
 </table>
